@@ -95,25 +95,38 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .hero > :not(.hero__backdrop) { position: relative; z-index: 1; }
 
-/* Background-free portrait behind the name on the right. Only the bottom
-   edge (where the photo is cropped) needs fading. */
+/* Portrait behind the name on the right, background removed via a mask. */
 .hero__backdrop {
   position: absolute; z-index: 0;
   right: calc(var(--pad) * 0.5); bottom: 5.25rem;
-  width: clamp(240px, 42vw, 640px);
-  aspect-ratio: 960 / 823;
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%);
-          mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+  width: clamp(220px, 36vw, 540px);
+  aspect-ratio: 2400 / 2826;
   pointer-events: none;
 }
-.hero__backdrop img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-[data-theme="dark"] .hero__backdrop img { filter: brightness(1.15); }
+.hero__backdrop img {
+  width: 100%; height: 100%; object-fit: cover;
+  /* The photo is an opaque JPEG; this mask cuts out the person (PNG alpha)
+     and fades the cropped bottom edge and the left side where the name overlaps.
+     All three layers must be solid for a pixel to show.
+     On the img (not the frame) so the mask scales with the intro zoom. */
+  -webkit-mask-image: url("../img/portrait-mask.png"),
+                      linear-gradient(to top, transparent 0%, #000 22%),
+                      linear-gradient(to right, transparent 0%, #000 42%);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+          mask-image: url("../img/portrait-mask.png"),
+                      linear-gradient(to top, transparent 0%, #000 22%),
+                      linear-gradient(to right, transparent 0%, #000 42%);
+          mask-size: 100% 100%;
+          mask-repeat: no-repeat;
+          mask-composite: intersect;
+}
+[data-theme="dark"] .hero__backdrop img { filter: brightness(0.9); }
 @media (max-width: 720px) {
-  .hero__backdrop { width: 84vw; right: -4vw; bottom: 17.5rem; }
+  .hero__backdrop { width: 80vw; right: -4vw; bottom: 17.5rem; }
 }
 .hero__title {
-  color: #fff;
-  mix-blend-mode: difference;
   font-size: clamp(3.5rem, 15vw, 15rem);
   font-weight: 500;
   line-height: 0.88;
