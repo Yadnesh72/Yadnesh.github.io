@@ -101,18 +101,6 @@
   // SplitText measures glyphs, so wait for the web fonts before setting up motion
   document.body.classList.add("is-loading");
   document.fonts.ready.then(() => {
-    /* ---------- Custom cursor ---------- */
-    if (finePointer) {
-      const cursor = $(".cursor");
-      const xTo = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
-      const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
-      window.addEventListener("pointermove", (e) => { xTo(e.clientX); yTo(e.clientY); });
-      $$("a, button").forEach((el) => {
-        el.addEventListener("pointerenter", () => cursor.classList.add("is-hover"));
-        el.addEventListener("pointerleave", () => cursor.classList.remove("is-hover"));
-      });
-    }
-
     /* ---------- Magnetic elements ---------- */
     // quickTo gives us a reusable, interruptible tween per axis — calling it
     // every pointermove just retargets the running tween instead of stacking new ones.
@@ -146,6 +134,8 @@
     const heroSplit = SplitText.create(".hero__title .line", { type: "chars" });
     gsap.set(heroSplit.chars, { yPercent: 110 });
     gsap.set([".hero__label", ".hero__bottom > *", ".nav"], { autoAlpha: 0, y: 16 });
+    gsap.set(".hero__backdrop", { clipPath: "inset(100% 0% 0% 0%)" });
+    gsap.set(".hero__backdrop img", { scale: 1.25 });
 
     const counter = { v: 0 };
     const intro = gsap.timeline({
@@ -159,12 +149,20 @@
       })
       .to(".loader", { yPercent: -100, duration: 1, ease: "expo.inOut" })
       .set(".loader", { display: "none" })
-      .to(heroSplit.chars, { yPercent: 0, duration: 1.2, stagger: 0.025 }, "-=0.45")
+      .to(".hero__backdrop", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut" }, "-=0.6")
+      .to(".hero__backdrop img", { scale: 1, duration: 1.8 }, "<")
+      .to(heroSplit.chars, { yPercent: 0, duration: 1.2, stagger: 0.025 }, "-=1.1")
       .to([".nav", ".hero__label", ".hero__bottom > *"], { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, "-=0.9");
 
     /* ---------- Hero parallax on scroll ---------- */
     gsap.to(".hero__title", {
       yPercent: -25, ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+    });
+
+    // Portrait drifts slower than the name, so the two separate as you scroll
+    gsap.to(".hero__backdrop", {
+      yPercent: 12, ease: "none",
       scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
     });
 
