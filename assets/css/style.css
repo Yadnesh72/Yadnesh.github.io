@@ -95,36 +95,25 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .hero > :not(.hero__backdrop) { position: relative; z-index: 1; }
 
-/* Portrait sits behind the name on the right and fades into the page on its
-   left and bottom edges, so the letters that overlap it stay readable. */
+/* Background-free portrait behind the name on the right. Only the bottom
+   edge (where the photo is cropped) needs fading. */
 .hero__backdrop {
   position: absolute; z-index: 0;
-  right: var(--pad); bottom: 6.5rem;
-  width: clamp(200px, 32vw, 460px);
-  aspect-ratio: 4 / 5;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 45%, #000 85%, transparent 100%), linear-gradient(to top, transparent 0%, #000 40%, #000 85%, transparent 100%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to right, transparent 0%, #000 45%, #000 85%, transparent 100%), linear-gradient(to top, transparent 0%, #000 40%, #000 85%, transparent 100%);
-          mask-composite: intersect;
+  right: calc(var(--pad) * 0.5); bottom: 5.25rem;
+  width: clamp(240px, 42vw, 640px);
+  aspect-ratio: 960 / 823;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+          mask-image: linear-gradient(to top, transparent 0%, #000 22%);
   pointer-events: none;
 }
-.hero__backdrop img {
-  width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
-  filter: grayscale(1) contrast(1.05);
-  opacity: 0.9;
-}
-/* Dark theme: the photo's light studio background would read as a grey box,
-   so fade it with an oval around the face instead of straight edges. */
-[data-theme="dark"] .hero__backdrop {
-  -webkit-mask-image: radial-gradient(ellipse 48% 52% at 56% 42%, #000 45%, transparent 100%);
-          mask-image: radial-gradient(ellipse 48% 52% at 56% 42%, #000 45%, transparent 100%);
-}
-[data-theme="dark"] .hero__backdrop img { filter: grayscale(1) contrast(1.15) brightness(0.72); opacity: 0.8; }
+.hero__backdrop img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+[data-theme="dark"] .hero__backdrop img { filter: brightness(1.15); }
 @media (max-width: 720px) {
-  .hero__backdrop { width: 68vw; right: 0; bottom: 13rem; }
+  .hero__backdrop { width: 84vw; right: -4vw; bottom: 17.5rem; }
 }
-.hero__label { color: var(--muted); margin-bottom: 1.5rem; }
 .hero__title {
+  color: #fff;
+  mix-blend-mode: difference;
   font-size: clamp(3.5rem, 15vw, 15rem);
   font-weight: 500;
   line-height: 0.88;
